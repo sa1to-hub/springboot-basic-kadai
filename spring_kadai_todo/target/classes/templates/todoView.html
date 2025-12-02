@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ToDoリスト</title>
+</head>
+<body>
+    <h1>ToDoリスト</h1>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>タイトル</th>
+                <th>優先度</th>
+                <th>ステータス</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- todoList を1件ずつ取り出して表示するループ -->
+            <tr th:each="todo : ${todoList}">
+                <td th:text="${todo.id}">1</td>
+                <td th:text="${todo.title}">サンプルタイトル</td>
+                <td th:text="${todo.priority}">高</td>
+                <td th:text="${todo.status}">未着手</td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>
+>
