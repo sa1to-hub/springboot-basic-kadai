@@ -14,31 +14,36 @@ import jakarta.validation.Valid;
 @Controller
 public class ContactFormController {
 
+    // フォーム表示
     @GetMapping("/form")
     public String showForm(@ModelAttribute ContactForm contactForm) {
         return "contactFormView";
     }
 
-    @PostMapping("/confirm")
-    public String confirm(
+    // バリデーション判定
+    @PostMapping("/check")
+    public String check(
             @Valid @ModelAttribute ContactForm contactForm,
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes) {
 
         if (bindingResult.hasErrors()) {
-
-            // 入力値を保持
             redirectAttributes.addFlashAttribute("contactForm", contactForm);
-
-            // バリデーション結果を保持（★文字列で渡す）
             redirectAttributes.addFlashAttribute(
                     "org.springframework.validation.BindingResult.contactForm",
                     bindingResult
             );
-
             return "redirect:/form";
         }
 
+        // OK → /confirmへリダイレクト（入力値を渡す）
+        redirectAttributes.addFlashAttribute("contactForm", contactForm);
+        return "redirect:/confirm";
+    }
+
+    // 確認画面表示（表示用URL）
+    @GetMapping("/confirm")
+    public String showConfirm(@ModelAttribute("contactForm") ContactForm contactForm) {
         return "confirmView";
     }
 }
