@@ -1,6 +1,7 @@
 package com.example.springkadaiform.controller;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -14,36 +15,37 @@ import jakarta.validation.Valid;
 @Controller
 public class ContactFormController {
 
-    // フォーム表示
+    // GET: フォーム表示（表示は必ずここ）
     @GetMapping("/form")
-    public String showForm(@ModelAttribute ContactForm contactForm) {
+    public String showForm(@ModelAttribute("contactForm") ContactForm contactForm) {
         return "contactFormView";
     }
 
-    // バリデーション判定
-    @PostMapping("/check")
-    public String check(
-            @Valid @ModelAttribute ContactForm contactForm,
+    // POST: バリデーション判定（URLを分けるのがポイント）
+    @PostMapping("/form/confirm")
+    public String submitForm(
+            @Valid @ModelAttribute("contactForm") ContactForm contactForm,
             BindingResult bindingResult,
+            Model model,
             RedirectAttributes redirectAttributes) {
 
+        // NGなら元フォームへリダイレクト
         if (bindingResult.hasErrors()) {
+
+            // 入力値をフラッシュで持ち回る
             redirectAttributes.addFlashAttribute("contactForm", contactForm);
+
+            // エラー情報もフラッシュで持ち回る（キー名が超重要）
             redirectAttributes.addFlashAttribute(
-                    "org.springframework.validation.BindingResult.contactForm",
-                    bindingResult
+                "org.springframework.validation.BindingResult.contactForm",
+                bindingResult
             );
+
             return "redirect:/form";
         }
 
-        // OK → /confirmへリダイレクト（入力値を渡す）
-        redirectAttributes.addFlashAttribute("contactForm", contactForm);
-        return "redirect:/confirm";
-    }
-
-    // 確認画面表示（表示用URL）
-    @GetMapping("/confirm")
-    public String showConfirm(@ModelAttribute("contactForm") ContactForm contactForm) {
+        // OKなら確認画面（ビュー表示でOK）
+        model.addAttribute("contactForm", contactForm);
         return "confirmView";
     }
 }
